@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log - SecureDoc{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="color: #333; margin-bottom: 0.5rem;">📊 System Audit Log</h1>
+        <p style="color: #666;">Complete activity tracking and compliance monitoring</p>
+    </div>
+
+    {% if audit_logs.items %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 style="color: #333;">Activity Log</h3>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <select id="actionFilter" onchange="filterByAction()" class="form-control" style="width: auto;">
+                    <option value="">All Actions</option>
+                    <option value="user_login">User Logins</option>
+                    <option value="document_upload">Document Uploads</option>
+                    <option value="document_verified">Verifications</option>
+                    <option value="document_approved">Approvals</option>
+                    <option value="document_rejected">Rejections</option>
+                    <option value="alert_resolved">Alert Resolutions</option>
+                </select>
+                <input type="date" id="dateFilter" onchange="filterByDate()" class="form-control" style="width: auto;">
+            </div>
+        </div>
+        
+        <table class="table" id="auditTable">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                    <th>Impact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs.items %}
+                <tr class="audit-row" 
+                    data-action="{{ log.action }}" 
+                    data-date="{{ log.timestamp.strftime('%Y-%m-%d') }}">
+                    <td>
+                        <div style="font-weight: 600;">{{ log.timestamp.strftime('%Y-%m-%d') }}</div>
+                        <div style="color: #666; font-size: 0.9rem;">{{ log.timestamp.strftime('%H:%M:%S') }}</div>
+                    </td>
+                    <td>
+                        <span style="font-weight: 500;">User #{{ log.user_id }}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge" style="background: 
+                            {% if 'login' in log.action or 'logout' in log.action %}#2196f3
+                            {% elif 'upload' in log.action %}#ff9800
+                            {% elif 'verified' in log.action %}#9c27b0
+                            {% elif 'approved' in log.action %}#4caf50
+                            {% elif 'rejected' in log.action %}#f44336
+                            {% elif 'alert' in log.action %}#e91e63
+                            {% else %}#607d8b{% endif %}; color: white;">
+                            {{ log.action.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            {% if log.target_type == 'document' %}📄
+                            {% elif log.target_type == 'user' %}👤
+                            {% elif log.target_type == 'system' %}⚙️
+                            {% elif log.target_type == 'alert' %}🚨
+                            {% else %}📋{% endif %}
+                            <span>{{ log.target_type.title() }}</span>
+                            {% if log.target_id %}
+                                <code style="font-size: 0.8rem;">#{{ log.target_id }}</code>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if log.details %}
+                            <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ log.details }}">
+                                {{ log.details }}
+                            </div>
+                        {% else %}
+                            <span style="color: #999;">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.ip_address %}
+                            <code style="font-size: 0.9rem;">{{ log.ip_address }}</code>
+                        {% else %}
+                            <span style="color: #999;">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if 'approved' in log.action %}
+                            <span style="color: #4caf50; font-weight: 600;">✓ Positive</span>
+                        {% elif 'rejected' in log.action or 'alert' in log.action %}
+                            <span style="color: #f44336; font-weight: 600;">⚠ Security</span>
+                        {% elif 'upload' in log.action or 'verified' in log.action %}
+                            <span style="color: #2196f3; font-weight: 600;">➤ Workflow</span>
+                        {% elif 'login' in log.action %}
+                            <span style="color: #9c27b0; font-weight: 600;">🔐 Access</span>
+                        {% else %}
+                            <span style="color: #666;">📋 Info</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        {% if audit_logs.pages > 1 %}
+        <div style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #f0f0f0;">
+            {% if audit_logs.has_prev %}
+                <a href="{{ url_for('admin_audit', page=audit_logs.prev_num) }}" class="btn btn-secondary">← Previous</a>
+            {% endif %}
+            
+            <div style="display: flex; gap: 0.5rem;">
+                {% for page_num in audit_logs.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != audit_logs.page %}
+                            <a href="{{ url_for('admin_audit', page=page_num) }}" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;">{{ page_num }}</a>
+                        {% else %}
+                            <span class="btn btn-primary" style="padding: 0.5rem 0.75rem;">{{ page_num }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="padding: 0.5rem;">…</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            
+            {% if audit_logs.has_next %}
+                <a href="{{ url_for('admin_audit', page=audit_logs.next_num) }}" class="btn btn-secondary">Next →</a>
+            {% endif %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 1rem; color: #666; font-size: 0.9rem;">
+            Showing {{ audit_logs.per_page * (audit_logs.page - 1) + 1 }} - 
+            {{ audit_logs.per_page * audit_logs.page if audit_logs.page < audit_logs.pages else audit_logs.total }} 
+            of {{ audit_logs.total }} entries
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+        <h3>No audit entries</h3>
+        <p style="color: #666;">System activity will be logged here as users interact with the platform.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function filterByAction() {
+    const selectedAction = document.getElementById('actionFilter').value;
+    const selectedDate = document.getElementById('dateFilter').value;
+    const rows = document.querySelectorAll('.audit-row');
+    
+    rows.forEach(row => {
+        const rowAction = row.getAttribute('data-action');
+        const rowDate = row.getAttribute('data-date');
+        
+        let showRow = true;
+        
+        // Filter by action
+        if (selectedAction && rowAction !== selectedAction) {
+            showRow = false;
+        }
+        
+        // Filter by date
+        if (selectedDate && rowDate !== selectedDate) {
+            showRow = false;
+        }
+        
+        row.style.display = showRow ? 'table-row' : 'none';
+    });
+}
+
+function filterByDate() {
+    filterByAction(); // Reapply all filters
+}
+
+// Export functionality (simulated)
+function exportAuditLog() {
+    alert('Export functionality would generate CSV/PDF reports of audit data');
+}
+
+// Real-time updates simulation
+function startAuditMonitoring() {
+    // Simulate real-time audit log updates
+    setInterval(() => {
+        // In production, this would use WebSocket or Server-Sent Events
+        // to receive real-time audit updates
+    }, 30000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    startAuditMonitoring();
+});
+</script>
+{% endblock %}

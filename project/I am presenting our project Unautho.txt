@@ -1,0 +1,58 @@
+I am presenting our project Unauthorized Document Sharing Detection System, developed by our team TrustLock. The main goal of our project is to prevent document leaks in an organization by using AI and Role-Based Access Control
+Start the Application
+
+.Open VS Code
+
+Run the command:
+
+python app.py
+
+
+The Flask server starts, and the login page opens in the browser.
+-------------------------------------------------------------------------------------------------------
+
+This is our command entry page — the login screen of TrustLock.
+Here, users need to enter their username and password to access the SecureDoc system.
+
+We also provide an option for new users to register.
+
+At the bottom, we highlight the main system features:
+
+AI-Powered Similarity Detection – detects spoofed or leaked documents.
+
+Role-Based Access Control (RBAC) – ensures only authorized roles (Designer → Review Manager → CEO → Admin) can access specific workflows.
+
+Document Workflow Management – documents move step by step until approval.
+
+Security Threat Monitoring – alerts on suspicious activities.
+
+Comprehensive Audit Logging – every action is recorded for transparency.”
+-----------------------------------------------------------------------------------------------------------------------------
+👉 “This is the Designer Dashboard.
+Here, the Designer role can upload and manage documents.
+First, I will upload a normal file to show the smooth workflow until CEO approval.
+Next, I will upload a spoofed file — here the AI detects similarity with secret.pdf and flags it. This demonstrates the security feature
+
+At the top, we provide a quick summary:
+--------------------------------------------
+Total documents uploaded
+
+Pending review
+
+Approved documents
+
+Flagged or suspicious documents
+
+Below that, the designer can see My Documents table, which shows:
+
+Document name
+
+Upload date
+
+Current status (Approved, Pending, or Rejected)
+
+AI-generated similarity score
+
+File size,Any security flags
+---------------------------------------------------------------------------------------------------------------------------------
+Next, I will log out from Designer and log in as the Review Manager.

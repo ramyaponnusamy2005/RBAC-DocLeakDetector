@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MITM Attack Demo</title>
+  <style>
+    .workflow { font-family: Arial, sans-serif; margin-top:50px; text-align:center;}
+    .box { 
+      display: inline-block; 
+      padding: 24px; 
+      margin: 8px; 
+      background: #f0f0f0; 
+      border-radius: 12px; 
+      font-weight: bold; 
+      min-width: 120px;
+      transition: background 0.5s, box-shadow 0.5s;
+    }
+    .arrow { display: inline-block; font-size: 30px; vertical-align: middle; margin: 8px;}
+    .attacker {
+      background: #ffcccc;
+      color: #b30000;
+      border: 2px solid #b30000;
+      box-shadow: 0 0 20px 5px #ff7373;
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      50% { box-shadow: 0 0 40px 10px #ff7373;}
+      100% { box-shadow: 0 0 20px 5px #ff7373;}
+    }
+    .log {
+      max-width: 450px;
+      margin: 30px auto;
+      background: #eee;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: monospace;
+      color: #333;
+      text-align: left;
+    }
+    .blockmsg { color: #27ae60; font-weight: bold; margin-top: 16px; font-size: 1.4em; }
+    .attackbtn { font-size: 1.1em; padding: 8px 16px; border-radius:5px; border:1px solid #d33; background:#ffe5e5; color:#a00; cursor:pointer; }
+    .encdemo {
+      margin: 32px 0;
+      padding:20px 24px;
+      background:#ecf8fd;
+      border-radius:12px;
+      border-left:5px solid #16a085;
+      font-family: Arial, sans-serif;
+    }
+    .encrow {
+      display: flex;
+      justify-content: space-evenly;
+      margin-top: 12px;
+    }
+    .encbox {
+      padding:14px;
+      border-radius:8px;
+      min-width:180px;
+      text-align:center;
+      margin:0 10px;
+    }
+    .encdesigner { background:#f1fcf6; }
+    .encattacker { background:#fff6f6; }
+    .encceo { background:#f6fff1; }
+  </style>
+</head>
+<body>
+  <!-- Encryption/Decryption Visual Section -->
+  <div class="encdemo">
+    <h3>🔒 Encryption/Decryption in Action</h3>
+    <div class="encrow">
+      <div class="encbox encdesigner">
+        <b>Designer</b><br>
+        Message: <i>"Approve Salary Document"</i><br>
+        <span style="color:green;">🔒 Encrypted: Wz9sGvQ1@p$2zX9J</span>
+      </div>
+      <div class="encbox encattacker">
+        <b>MITM Attacker</b><br>
+        Intercepted: <i style="color:gray;">Wz9sGvQ1@p$2zX9J</i><br>
+        <span style="color:#b71c1c;">(Cannot decrypt)</span>
+      </div>
+      <div class="encbox encceo">
+        <b>CEO</b><br>
+        Received: <i style="color:green;">Wz9sGvQ1@p$2zX9J</i><br>
+        <span style="color:#27ae60;"><b>🔓 Decrypted:</b> "Approve Salary Document"</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attack Workflow Diagram -->
+  <h1>Man-In-The-Middle (MITM) Attack Simulation</h1>
+  <div class="workflow">
+    <span class="box" id="designer">Designer</span>
+    <span class="arrow">&#8594;</span>
+    <span class="box attacker" id="attacker">MITM Attacker</span>
+    <span class="arrow">&#8594;</span>
+    <span class="box" id="review">Review Manager</span>
+    <span class="arrow">&#8594;</span>
+    <span class="box" id="ceo">CEO</span>
+    <span class="arrow">&#8594;</span>
+    <span class="box" id="admin">Admin</span>
+  </div>
+  <button class="attackbtn" onclick="simulateAttack()">Simulate Attack Attempt</button>
+  <div class="blockmsg" id="blockmsg">Attack Blocked! RBAC prevents unauthorized access.</div>
+  <div class="log" id="attacklog"></div>
+
+  <script>
+    function simulateAttack() {
+      document.getElementById("attacker").style.boxShadow = "0 0 40px 10px #b30000";
+      document.getElementById("blockmsg").style.color="#c0392b";
+      document.getElementById("blockmsg").innerHTML = "ALERT: MITM Attacker tried to intercept & modify data!<br>System Security BLOCKED the attack.";
+      var logbox = document.getElementById("attacklog");
+      var now = new Date().toLocaleTimeString();
+      logbox.innerHTML += `[${now}] MITM Attacker attempted data interception.<br>`;
+      logbox.innerHTML += `[${now}] Security System blocked unauthorized action.<br><br>`;
+      setTimeout(function(){
+          document.getElementById("attacker").style.boxShadow = "0 0 20px 5px #ff7373";
+          document.getElementById("blockmsg").style.color="#27ae60";
+          document.getElementById("blockmsg").innerHTML = "Attack Blocked! RBAC prevents unauthorized access.";
+      },2000);
+    }
+  </script>
+</body>
+</html>

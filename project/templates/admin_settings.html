@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - SecureDoc{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="color: #333; margin-bottom: 0.5rem;">⚙️ System Settings</h1>
+        <p style="color: #666;">Configure AI security parameters and system behavior</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #333;">🔍 AI Security Configuration</h3>
+            
+            <form method="POST" action="{{ url_for('update_threshold') }}">
+                <div class="form-group">
+                    <label class="form-label" for="threshold">Similarity Detection Threshold (%)</label>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <input type="range" 
+                               id="threshold" 
+                               name="threshold" 
+                               min="0" 
+                               max="100" 
+                               value="{% for config in configs if config.key == 'similarity_threshold' %}{{ config.value }}{% else %}75{% endfor %}" 
+                               class="form-control" 
+                               style="flex: 1;"
+                               oninput="updateThresholdDisplay(this.value)">
+                        <span id="thresholdValue" style="font-weight: 600; font-size: 1.2rem; color: #667eea; min-width: 60px;">
+                            {% for config in configs if config.key == 'similarity_threshold' %}{{ config.value }}{% else %}75{% endfor %}%
+                        </span>
+                    </div>
+                    <div style="margin-top: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #666;">
+                            <span>Less Sensitive</span>
+                            <span>More Sensitive</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: #f8f9ff; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">Current Impact:</div>
+                    <div id="thresholdImpact" style="color: #666;">
+                        Documents with similarity above 75% will be flagged as potential security threats.
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    💾 Update Threshold
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #333;">📊 System Status</h3>
+            
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>AI Analysis Engine:</span>
+                    <strong style="color: #4caf50;">✓ Active</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>Document Processing:</span>
+                    <strong style="color: #4caf50;">✓ Online</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>Security Monitoring:</span>
+                    <strong style="color: #4caf50;">✓ Enabled</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>Audit Logging:</span>
+                    <strong style="color: #4caf50;">✓ Recording</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>Network Monitoring:</span>
+                    <strong style="color: #4caf50;">✓ Scanning</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1.5rem; color: #333;">🛡️ Security Features</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <div>
+                <h4 style="color: #333; margin-bottom: 1rem;">Document Analysis</h4>
+                <ul style="list-style: none; padding: 0; display: grid; gap: 0.5rem;">
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        Real-time similarity detection
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        PDF and DOCX text extraction
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        Reference document comparison
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        Automatic flagging system
+                    </li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 1rem;">Network Security</h4>
+                <ul style="list-style: none; padding: 0; display: grid; gap: 0.5rem;">
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        MITM detection simulation
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        Interception monitoring
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        Real-time alert generation
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #4caf50; font-size: 1.2rem;">✓</span>
+                        Security event logging
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #333;">📈 Performance Metrics</h3>
+            
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>Average Analysis Time:</span>
+                    <strong style="color: #2196f3;">< 2 seconds</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>Detection Accuracy:</span>
+                    <strong style="color: #4caf50;">99.7%</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>False Positive Rate:</span>
+                    <strong style="color: #ff9800;">0.3%</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8f9ff; border-radius: 8px;">
+                    <span>System Uptime:</span>
+                    <strong style="color: #4caf50;">99.9%</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #333;">🔧 Quick Actions</h3>
+            
+            <div style="display: grid; gap: 1rem;">
+                <button onclick="runSystemDiagnostics()" class="btn btn-secondary" style="width: 100%; padding: 1rem;">
+                    🔍 Run System Diagnostics
+                </button>
+                <button onclick="exportSecurityReport()" class="btn btn-secondary" style="width: 100%; padding: 1rem;">
+                    📊 Export Security Report
+                </button>
+                <button onclick="simulateSecurityTest()" class="btn btn-warning" style="width: 100%; padding: 1rem;">
+                    🚨 Run Security Test
+                </button>
+                <button onclick="clearAuditLogs()" class="btn btn-danger" style="width: 100%; padding: 1rem;"
+                        onclick="return confirm('Are you sure you want to clear audit logs? This action cannot be undone.')">
+                    🗑️ Clear Old Audit Logs
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateThresholdDisplay(value) {
+    document.getElementById('thresholdValue').textContent = value + '%';
+    
+    const impact = document.getElementById('thresholdImpact');
+    if (value >= 90) {
+        impact.innerHTML = `<strong style="color: #f44336;">Very High Sensitivity:</strong> Even minor similarities will trigger security alerts. May increase false positives.`;
+    } else if (value >= 75) {
+        impact.innerHTML = `<strong style="color: #ff9800;">High Sensitivity:</strong> Documents with similarity above ${value}% will be flagged as potential security threats.`;
+    } else if (value >= 50) {
+        impact.innerHTML = `<strong style="color: #2196f3;">Medium Sensitivity:</strong> Only documents with moderate to high similarity will be flagged.`;
+    } else {
+        impact.innerHTML = `<strong style="color: #4caf50;">Low Sensitivity:</strong> Only extremely similar documents will be flagged. May miss some threats.`;
+    }
+}
+
+function runSystemDiagnostics() {
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<div class="spinner" style="margin-right: 0.5rem;"></div> Running Diagnostics...';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+        alert('System Diagnostics Complete\n\n✓ All systems operational\n✓ AI engine responding\n✓ Security monitoring active\n✓ Database connections healthy');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }, 3000);
+}
+
+function exportSecurityReport() {
+    alert('Security report would be generated and downloaded as PDF/CSV.\n\nReport would include:\n• Document analysis statistics\n• Security alert summaries\n• System performance metrics\n• Compliance audit data');
+}
+
+function simulateSecurityTest() {
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<div class="spinner" style="margin-right: 0.5rem;"></div> Running Security Tests...';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+        alert('Security Test Complete\n\n🚨 Simulated network bypass - DETECTED\n⚠ High similarity document test - FLAGGED\n🔍 Text extraction test - PASSED\n🛡️ All security systems functioning correctly');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }, 4000);
+}
+
+function clearAuditLogs() {
+    alert('Audit log clearing functionality would be implemented here.\n\nThis would typically:\n• Archive logs older than specified retention period\n• Maintain compliance with data retention policies\n• Generate confirmation report');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Document Management - SecureDoc{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="color: #333; margin-bottom: 0.5rem;">📄 Document Management</h1>
+        <p style="color: #666;">Complete overview of all documents in the system</p>
+    </div>
+
+    {% if documents %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 style="color: #333;">All Documents ({{ documents|length }})</h3>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <select id="statusFilter" onchange="filterByStatus()" class="form-control" style="width: auto;">
+                    <option value="">All Statuses</option>
+                    <option value="pending_verification">Pending Review</option>
+                    <option value="awaiting_approval">Awaiting Approval</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="showFlagged" onchange="toggleFlagged()">
+                    Show Only Flagged
+                </label>
+            </div>
+        </div>
+        
+        <table class="table" id="documentsTable">
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Uploader</th>
+                    <th>Upload Date</th>
+                    <th>Status</th>
+                    <th>Similarity</th>
+                    <th>Workflow Progress</th>
+                    <th>Security Flags</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                <tr class="document-row" 
+                    data-status="{{ document.status }}" 
+                    data-flagged="{{ document.is_flagged|lower }}"
+                    style="{% if document.is_flagged %}background: rgba(255, 193, 7, 0.1);{% endif %}">
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            {% if document.mime_type == 'application/pdf' %}
+                                📄
+                            {% else %}
+                                📝
+                            {% endif %}
+                            <div>
+                                <strong>{{ document.original_filename }}</strong>
+                                <div style="color: #666; font-size: 0.8rem;">
+                                    {{ "%.1f"|format(document.file_size / 1024) }} KB • 
+                                    {{ document.file_hash[:8] }}...
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-weight: 500;">User #{{ document.uploaded_by }}</span>
+                        <div style="color: #666; font-size: 0.8rem;">Designer</div>
+                    </td>
+                    <td>{{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if document.status == 'pending_verification' %}
+                            <span class="status-badge status-pending">Pending Review</span>
+                        {% elif document.status == 'awaiting_approval' %}
+                            <span class="status-badge status-awaiting">Awaiting CEO</span>
+                        {% elif document.status == 'approved' %}
+                            <span class="status-badge status-approved">Approved</span>
+                        {% elif document.status == 'rejected' %}
+                            <span class="status-badge status-rejected">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="background: #f0f0f0; border-radius: 10px; height: 8px; width: 50px; overflow: hidden;">
+                                <div style="background: {% if document.similarity_score > 75 %}#f44336{% elif document.similarity_score > 50 %}#ff9800{% else %}#4caf50{% endif %}; height: 100%; width: {{ document.similarity_score }}%;"></div>
+                            </div>
+                            <span style="font-weight: 600; color: {% if document.similarity_score > 75 %}#f44336{% elif document.similarity_score > 50 %}#ff9800{% else %}#4caf50{% endif %}; font-size: 0.9rem;">
+                                {{ "%.1f"|format(document.similarity_score) }}%
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            {% set total_steps = 4 %}
+                            {% if document.status == 'pending_verification' %}
+                                {% set current_step = 1 %}
+                            {% elif document.status == 'awaiting_approval' %}
+                                {% set current_step = 2 %}
+                            {% elif document.status in ['approved', 'rejected'] %}
+                                {% set current_step = 3 %}
+                            {% endif %}
+                            
+                            {% for i in range(1, total_steps) %}
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: {% if i <= current_step %}#4caf50{% else %}#e0e0e0{% endif %};"></div>
+                                {% if i < total_steps - 1 %}
+                                    <div style="width: 20px; height: 2px; background: {% if i < current_step %}#4caf50{% else %}#e0e0e0{% endif %};"></div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #666; margin-top: 0.25rem;">
+                            Step {{ current_step }}/{{ total_steps - 1 }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if document.is_flagged %}
+                            <span class="status-badge status-flagged">⚠ High Similarity</span>
+                        {% else %}
+                            <span style="color: #4caf50; font-weight: 600;">✓ Clean</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button onclick="showDocumentDetails({{ document.id }})" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                            🔍 Details
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+        <h3>No documents in system</h3>
+        <p style="color: #666;">Documents will appear here once users start uploading files.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Document Details Modal -->
+<div id="documentModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+        <span class="close" onclick="hideModal('documentModal')">&times;</span>
+        <div id="documentDetails">
+            <!-- Document details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function filterByStatus() {
+    const selectedStatus = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.document-row');
+    
+    rows.forEach(row => {
+        const rowStatus = row.getAttribute('data-status');
+        const isFlagged = row.getAttribute('data-flagged') === 'true';
+        const showFlagged = document.getElementById('showFlagged').checked;
+        
+        let showRow = true;
+        
+        // Filter by status
+        if (selectedStatus && rowStatus !== selectedStatus) {
+            showRow = false;
+        }
+        
+        // Filter by flagged status
+        if (showFlagged && !isFlagged) {
+            showRow = false;
+        }
+        
+        row.style.display = showRow ? 'table-row' : 'none';
+    });
+}
+
+function toggleFlagged() {
+    filterByStatus(); // Reapply all filters
+}
+
+function showDocumentDetails(documentId) {
+    // In a real application, this would fetch document details via API
+    const modal = document.getElementById('documentModal');
+    const details = document.getElementById('documentDetails');
+    
+    details.innerHTML = `
+        <div style="text-align: center; padding: 2rem;">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <p>Loading document details...</p>
+        </div>
+    `;
+    
+    modal.style.display = 'block';
+    
+    // Simulate API call
+    setTimeout(() => {
+        details.innerHTML = `
+            <h3 style="margin-bottom: 1.5rem; color: #333;">📄 Document Details</h3>
+            <div style="background: #f8f9ff; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem;">
+                <p><strong>Document ID:</strong> ${documentId}</p>
+                <p><strong>Status:</strong> <span class="status-badge status-pending">Processing</span></p>
+                <p><strong>Security Analysis:</strong> AI similarity check completed</p>
+                <p><strong>Workflow Stage:</strong> Under review</p>
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <p style="color: #666;">Detailed document management features would be implemented here in a full system.</p>
+                <button onclick="hideModal('documentModal')" class="btn btn-secondary">Close</button>
+            </div>
+        `;
+    }, 1500);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Document - SecureDoc{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <h1 style="color: #333; margin-bottom: 0.5rem; text-align: center;">📤 Upload Document</h1>
+        <p style="color: #666; text-align: center; margin-bottom: 2rem;">
+            Upload PDF or DOCX files for review and approval workflow
+        </p>
+
+        <div class="card">
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div class="upload-area" onclick="document.getElementById('file').click();">
+                    <div class="upload-icon">📄</div>
+                    <h3 style="margin-bottom: 0.5rem; color: #333;">Choose Document</h3>
+                    <p style="color: #666; margin-bottom: 1rem;">
+                        Click to browse or drag and drop your file here
+                    </p>
+                    <p style="color: #999; font-size: 0.9rem;">
+                        Supported formats: PDF, DOCX • Max size: 16MB
+                    </p>
+                    <input type="file" id="file" name="file" accept=".pdf,.docx" style="display: none;" onchange="showFileName()">
+                </div>
+
+                <div id="fileInfo" style="margin-top: 1rem; display: none;">
+                    <div style="background: #f8f9ff; padding: 1rem; border-radius: 12px; border-left: 4px solid #667eea;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span id="fileIcon">📄</span>
+                            <div style="flex: 1;">
+                                <div id="fileName" style="font-weight: 600; color: #333;"></div>
+                                <div id="fileSize" style="color: #666; font-size: 0.9rem;"></div>
+                            </div>
+                            <button type="button" onclick="clearFile()" style="background: none; border: none; color: #f44336; font-size: 1.2rem; cursor: pointer;">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;" id="uploadBtn">
+                        🔄 Upload & Analyze Document
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card" style="background: #fff8e1; border-left: 4px solid #ff9800;">
+            <h4 style="color: #f57c00; margin-bottom: 1rem;">🔍 AI Security Analysis</h4>
+            <p style="color: #666; margin-bottom: 1rem;">
+                Every uploaded document is automatically analyzed for:
+            </p>
+            <ul style="color: #666; margin-left: 1.5rem;">
+                <li><strong>Similarity Detection:</strong> Compared against protected reference documents</li>
+                <li><strong>Content Analysis:</strong> Text extraction and pattern matching</li>
+                <li><strong>Security Scoring:</strong> Risk assessment based on similarity thresholds</li>
+                <li><strong>Automatic Flagging:</strong> High-risk documents are flagged for admin review</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h4 style="color: #333; margin-bottom: 1rem;">📋 Workflow Process</h4>
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #2196f3; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">1</div>
+                    <div>
+                        <strong>Upload Document</strong>
+                        <div style="color: #666; font-size: 0.9rem;">Designer uploads PDF/DOCX file</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #ff9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">2</div>
+                    <div>
+                        <strong>AI Analysis</strong>
+                        <div style="color: #666; font-size: 0.9rem;">Automated similarity detection and security assessment</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #9c27b0; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">3</div>
+                    <div>
+                        <strong>Review Manager</strong>
+                        <div style="color: #666; font-size: 0.9rem;">Document verification and approval for next stage</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #4caf50; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">4</div>
+                    <div>
+                        <strong>CEO Approval</strong>
+                        <div style="color: #666; font-size: 0.9rem;">Final approval or rejection decision</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showFileName() {
+    const fileInput = document.getElementById('file');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const fileIcon = document.getElementById('fileIcon');
+    
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        fileName.textContent = file.name;
+        fileSize.textContent = `Size: ${(file.size / 1024).toFixed(1)} KB`;
+        fileIcon.textContent = file.name.toLowerCase().endsWith('.pdf') ? '📄' : '📝';
+        fileInfo.style.display = 'block';
+    }
+}
+
+function clearFile() {
+    document.getElementById('file').value = '';
+    document.getElementById('fileInfo').style.display = 'none';
+}
+
+// Handle form submission
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const fileInput = document.getElementById('file');
+    const uploadBtn = document.getElementById('uploadBtn');
+    
+    if (!fileInput.files.length) {
+        e.preventDefault();
+        alert('Please select a file to upload.');
+        return;
+    }
+    
+    // Show loading state
+    uploadBtn.innerHTML = '<div class="spinner" style="margin-right: 0.5rem;"></div> Uploading & Analyzing...';
+    uploadBtn.disabled = true;
+});
+
+// Drag and drop functionality
+const uploadArea = document.querySelector('.upload-area');
+
+uploadArea.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#5a67d8';
+    uploadArea.style.background = '#e6f3ff';
+});
+
+uploadArea.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#667eea';
+    uploadArea.style.background = '#f8f9ff';
+});
+
+uploadArea.addEventListener('drop', function(e) {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#667eea';
+    uploadArea.style.background = '#f8f9ff';
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        document.getElementById('file').files = files;
+        showFileName();
+    }
+});
+</script>
+{% endblock %}

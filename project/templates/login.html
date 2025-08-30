@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}TrustLock - SecureDoc Login{% endblock %}
+
+{% block content %}
+<div class="main-content" style="max-width: 400px; margin: 4rem auto;">
+
+    <!-- Flash Messages Start -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul style="list-style:none; padding:0; margin-bottom:1rem;">
+          {% for category, message in messages %}
+            <li style="color: {% if category == 'success' %}green{% elif category == 'danger' %}red{% else %}black{% endif %}; font-weight: bold;">
+              {{ message }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    <!-- Flash Messages End -->
+
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <!-- Main Project Heading -->
+        <h1 style="font-size: 2.5rem; color: #667eea; margin-bottom: 0.5rem;">🔒 TrustLock</h1>
+        <p style="color: #666; font-size: 1.1rem;">AI-Powered Document Management System</p>
+        <p style="color: #999; font-size: 1rem; margin-top: 0.5rem;">Team: TrustLock</p>
+    </div>
+
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+            Login to SecureDoc
+        </button>
+    </form>
+
+    <!-- Register link instead of Demo Accounts -->
+    <div style="margin-top: 1.5rem; text-align: center;">
+        <p style="color: #666;">Don’t have an account?</p>
+        <a href="{{ url_for('register') }}" class="btn btn-outline-primary" style="width: 100%; padding: 0.8rem; font-size: 1rem;">
+            Register New Account
+        </a>
+    </div>
+
+    <div style="margin-top: 1.5rem; padding: 1rem; background: #fff3e0; border-radius: 12px; border-left: 4px solid #ff9800;">
+        <h4 style="color: #f57c00; margin-bottom: 0.5rem;">🔍 System Features</h4>
+        <ul style="list-style: none; padding: 0; color: #666;">
+            <li>• AI-Powered Similarity Detection</li>
+            <li>• Role-Based Access Control</li>
+            <li>• Document Workflow Management</li>
+            <li>• Security Threat Monitoring</li>
+            <li>• Comprehensive Audit Logging</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
